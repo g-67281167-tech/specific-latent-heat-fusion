@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Specific Latent Heat of Fusion of Ice</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f7fb;color:#111}
+.container{max-width:1250px;margin:18px auto;padding:16px}
+h1{text-align:center;margin:6px 0 4px;font-size:28px}
+.subtitle{text-align:center;color:#444;font-size:15px;margin:0 0 16px}
+.top-controls{background:#fff;border:3px solid #111;border-radius:18px;padding:14px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:12px;align-items:center;box-shadow:0 5px 16px rgba(0,0,0,.08);margin-bottom:16px}
+.control-box{border:2px solid #ddd;border-radius:14px;padding:12px;min-height:76px;background:#fafafa}
+label{display:block;font-weight:800;margin-bottom:6px;font-size:14px}
+select,input{width:100%;border:2px solid #aaa;border-radius:10px;padding:9px;font-size:15px;background:#fff}
+.big-reading{font-size:28px;font-weight:900;text-align:center}
+.small-reading{font-size:13px;text-align:center;color:#555;margin-top:2px}
+.button-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{border:none;border-radius:999px;padding:10px 18px;background:#111;color:#fff;cursor:pointer;font-weight:800;font-size:14px}
+button.secondary{background:#666}
+button.stop{background:#b81212}
+button:disabled{background:#bbb;cursor:not-allowed}
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{background:#fff;border:3px solid #111;border-radius:18px;padding:12px;box-shadow:0 5px 16px rgba(0,0,0,.08)}
+.panel-title{font-size:22px;font-weight:900;margin:4px 0 8px}
+.status-on{color:#0b8a2a;font-weight:900}
+.status-off{color:#b81212;font-weight:900}
+svg{width:100%;height:420px;background:#fff;border-radius:12px}
+.reading-card{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.digital{border:3px solid #111;border-radius:14px;background:#1d1d1d;color:#50ff76;padding:10px;text-align:center;font-family:"Courier New",monospace}
+.digital .value{font-size:28px;font-weight:900}
+.digital .label{font-size:13px;color:#d8ffd8}
+.power-meter{border:3px solid #111;border-radius:14px;background:#f7f7f7;padding:10px;text-align:center}
+.power-meter .value{font-size:28px;font-weight:900}
+.power-meter .label{font-size:13px;color:#333}
+.calculation{margin-top:18px;background:#fff;border:3px solid #111;border-radius:18px;padding:14px;box-shadow:0 5px 16px rgba(0,0,0,.08)}
+.calc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:end}
+.result{margin-top:12px;border-radius:14px;background:#f1f1f1;padding:12px;font-size:16px;line-height:1.45}
+.formula{font-weight:900;font-size:18px}
+.table-wrap{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;min-width:650px;background:#fff}
+th,td{border:2px solid #999;padding:8px;text-align:center;font-size:14px}
+th{background:#e9eef5;font-weight:900}
+.message{min-height:28px;margin-top:8px;text-align:center;font-size:17px;font-weight:900}
+.warn{color:#b81212}
+.good{color:#0b8a2a}
+.developer{text-align:center;font-size:10px;color:#444;margin-top:16px}
+@media(max-width:950px){.top-controls,.main-grid,.calc-grid{grid-template-columns:1fr}svg{height:390px}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Specific Latent Heat of Fusion of Ice</h1>
+<p class="subtitle">Virtual lab: compare the experimental set with the control set to find the net mass melted by the heater.</p>
+
+<div class="top-controls">
+<div class="control-box"><label for="iceMass">Initial ice added to each funnel</label><select id="iceMass"><option value="0.5">0.5 kg</option><option value="1.0" selected>1.0 kg</option><option value="1.5">1.5 kg</option></select></div>
+<div class="control-box"><label>Stopwatch</label><div id="timeDisplay" class="big-reading">00:00</div><div class="small-reading">Maximum time: 05:00</div></div>
+<div class="control-box"><label>Power rating, P</label><div id="powerDisplay" class="big-reading">50 W</div><div class="small-reading">Experimental heater only</div></div>
+<div class="control-box"><label>Controls</label><div class="button-row"><button id="startBtn">Start</button><button id="stopBtn" class="stop" disabled>Stop</button><button id="resetBtn" class="secondary">Reset</button></div></div>
+</div>
+
+<div class="main-grid">
+<div class="panel">
+<div class="panel-title">Experimental Set <span id="expStatus" class="status-off">Heater OFF</span></div>
+<svg viewBox="0 0 560 420" aria-label="Experimental setup">
+<defs>
+<linearGradient id="waterGradA" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#9fe6ff" stop-opacity=".75"/><stop offset="100%" stop-color="#4bb8e8" stop-opacity=".75"/></linearGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="3.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="92" y="42" width="12" height="318" fill="#f8f8f8" stroke="#111" stroke-width="3"/><rect x="55" y="360" width="205" height="18" fill="#f8f8f8" stroke="#111" stroke-width="3"/><rect x="100" y="122" width="155" height="8" fill="#f8f8f8" stroke="#111" stroke-width="3"/>
+<rect x="18" y="250" width="78" height="70" fill="#f8f8f8" stroke="#111" stroke-width="3"/><circle cx="40" cy="286" r="8" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="70" cy="286" r="8" fill="#fff" stroke="#111" stroke-width="3"/><text x="14" y="237" font-size="18" font-weight="700">Power</text><text x="14" y="258" font-size="18" font-weight="700">Supply</text><path d="M70 286 C125 190 185 100 270 64" fill="none" stroke="#111" stroke-width="4"/><path d="M40 286 C100 200 170 112 252 80" fill="none" stroke="#111" stroke-width="4"/>
+<path d="M222 100 L360 100 L318 188 L264 188 Z" fill="#f9f9f9" stroke="#111" stroke-width="4"/><rect x="286" y="188" width="26" height="32" fill="#f9f9f9" stroke="#111" stroke-width="4"/>
+<g id="iceA">
+<polygon points="250,110 270,96 288,112 277,133 254,132" fill="#2878ff" stroke="#111" stroke-width="2"/><polygon points="287,104 308,91 329,108 314,130 292,127" fill="#49e0dc" stroke="#111" stroke-width="2"/><polygon points="328,106 350,94 370,111 354,132 334,130" fill="#2878ff" stroke="#111" stroke-width="2"/><polygon points="264,134 286,123 304,140 291,160 270,156" fill="#49e0dc" stroke="#111" stroke-width="2"/><polygon points="304,132 326,120 347,138 333,160 309,156" fill="#2878ff" stroke="#111" stroke-width="2"/><polygon points="285,160 308,150 327,166 313,184 291,181" fill="#2878ff" stroke="#111" stroke-width="2"/>
+</g>
+<rect x="291" y="40" width="16" height="82" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="299" cy="95" r="14" fill="#fff" stroke="#111" stroke-width="3"/><line x1="307" y1="58" x2="390" y2="58" stroke="#111" stroke-width="3"/><text x="398" y="65" font-size="19" font-weight="700">Immersion heater</text><rect id="heatA1" x="263" y="188" width="12" height="35" fill="#ff2d2d" stroke="#111" stroke-width="2"/><rect id="heatA2" x="325" y="188" width="12" height="35" fill="#ff2d2d" stroke="#111" stroke-width="2"/>
+<g id="dropsA" fill="#126d77" opacity="0">
+<ellipse cx="292" cy="222" rx="5" ry="8">
+<animate attributeName="cy" values="222;340" dur="1.15s" repeatCount="indefinite" begin="0s"/>
+<animate attributeName="opacity" values="0;1;1;0" dur="1.15s" repeatCount="indefinite" begin="0s"/>
+</ellipse>
+<ellipse cx="306" cy="222" rx="5" ry="8">
+<animate attributeName="cy" values="222;340" dur="1.15s" repeatCount="indefinite" begin="0.28s"/>
+<animate attributeName="opacity" values="0;1;1;0" dur="1.15s" repeatCount="indefinite" begin="0.28s"/>
+</ellipse>
+<ellipse cx="298" cy="222" rx="4" ry="7">
+<animate attributeName="cy" values="222;340" dur="1.15s" repeatCount="indefinite" begin="0.56s"/>
+<animate attributeName="opacity" values="0;1;1;0" dur="1.15s" repeatCount="indefinite" begin="0.56s"/>
+</ellipse>
+<ellipse cx="312" cy="222" rx="4" ry="7">
+<animate attributeName="cy" values="222;340" dur="1.15s" repeatCount="indefinite" begin="0.84s"/>
+<animate attributeName="opacity" values="0;1;1;0" dur="1.15s" repeatCount="indefinite" begin="0.84s"/>
+</ellipse>
+</g>
+<path d="M250 246 L250 345 Q250 358 263 358 L377 358 Q390 358 390 345 L390 246" fill="none" stroke="#111" stroke-width="4"/><rect id="waterA" x="254" y="330" width="132" height="22" fill="url(#waterGradA)"/><line id="waterALine" x1="254" y1="330" x2="386" y2="330" stroke="#111" stroke-width="2" stroke-dasharray="10 10"/><text x="405" y="300" font-size="20" font-weight="700">Beaker A</text><line x1="385" y1="295" x2="470" y2="295" stroke="#111" stroke-width="3"/>
+</svg>
+<div class="reading-card"><div class="digital"><div class="label">Electronic balance A</div><div id="massExpDisplay" class="value">0.00 g</div></div><div class="power-meter"><div class="label">Power meter</div><div id="powerMeterDisplay" class="value">50 W</div></div></div>
+</div>
+
+<div class="panel">
+<div class="panel-title">Control Set <span class="status-off">Heater OFF</span></div>
+<svg viewBox="0 0 560 420" aria-label="Control setup">
+<defs><linearGradient id="waterGradB" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#9fe6ff" stop-opacity=".75"/><stop offset="100%" stop-color="#4bb8e8" stop-opacity=".75"/></linearGradient></defs>
+<rect x="92" y="42" width="12" height="318" fill="#f8f8f8" stroke="#111" stroke-width="3"/><rect x="55" y="360" width="205" height="18" fill="#f8f8f8" stroke="#111" stroke-width="3"/><rect x="100" y="122" width="155" height="8" fill="#f8f8f8" stroke="#111" stroke-width="3"/>
+<path d="M222 100 L360 100 L318 188 L264 188 Z" fill="#f9f9f9" stroke="#111" stroke-width="4"/><rect x="286" y="188" width="26" height="32" fill="#f9f9f9" stroke="#111" stroke-width="4"/>
+<g id="iceB">
+<polygon points="250,110 270,96 288,112 277,133 254,132" fill="#2878ff" stroke="#111" stroke-width="2"/><polygon points="287,104 308,91 329,108 314,130 292,127" fill="#49e0dc" stroke="#111" stroke-width="2"/><polygon points="328,106 350,94 370,111 354,132 334,130" fill="#2878ff" stroke="#111" stroke-width="2"/><polygon points="264,134 286,123 304,140 291,160 270,156" fill="#49e0dc" stroke="#111" stroke-width="2"/><polygon points="304,132 326,120 347,138 333,160 309,156" fill="#2878ff" stroke="#111" stroke-width="2"/><polygon points="285,160 308,150 327,166 313,184 291,181" fill="#2878ff" stroke="#111" stroke-width="2"/>
+</g>
+<rect x="291" y="40" width="16" height="82" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="299" cy="95" r="14" fill="#fff" stroke="#111" stroke-width="3"/><line x1="307" y1="58" x2="390" y2="58" stroke="#111" stroke-width="3"/><text x="398" y="65" font-size="19" font-weight="700">Immersion heater</text><rect x="263" y="188" width="12" height="35" fill="#ddd" stroke="#111" stroke-width="2"/><rect x="325" y="188" width="12" height="35" fill="#ddd" stroke="#111" stroke-width="2"/>
+<g id="dropsB" fill="#126d77" opacity="0">
+<ellipse cx="294" cy="222" rx="5" ry="8">
+<animate attributeName="cy" values="222;340" dur="1.75s" repeatCount="indefinite" begin="0s"/>
+<animate attributeName="opacity" values="0;1;1;0" dur="1.75s" repeatCount="indefinite" begin="0s"/>
+</ellipse>
+<ellipse cx="308" cy="222" rx="4" ry="7">
+<animate attributeName="cy" values="222;340" dur="1.75s" repeatCount="indefinite" begin="0.65s"/>
+<animate attributeName="opacity" values="0;1;1;0" dur="1.75s" repeatCount="indefinite" begin="0.65s"/>
+</ellipse>
+</g>
+<path d="M250 246 L250 345 Q250 358 263 358 L377 358 Q390 358 390 345 L390 246" fill="none" stroke="#111" stroke-width="4"/><rect id="waterB" x="254" y="340" width="132" height="12" fill="url(#waterGradB)"/><line id="waterBLine" x1="254" y1="340" x2="386" y2="340" stroke="#111" stroke-width="2" stroke-dasharray="10 10"/><text x="405" y="300" font-size="20" font-weight="700">Beaker B</text><line x1="385" y1="295" x2="470" y2="295" stroke="#111" stroke-width="3"/><text x="355" y="390" font-size="18" font-weight="800">Control experiment</text>
+</svg>
+<div class="reading-card"><div class="digital"><div class="label">Electronic balance B</div><div id="massControlDisplay" class="value">0.00 g</div></div><div class="power-meter"><div class="label">Power meter</div><div class="value">0 W</div></div></div>
+</div>
+</div>
+
+<div class="calculation">
+<div class="panel-title">Student calculation</div>
+<div class="calc-grid">
+<div><label for="inputExp">m<sub>exp</sub> / g</label><input id="inputExp" type="number" step="0.01" placeholder="Record from A"></div>
+<div><label for="inputControl">m<sub>control</sub> / g</label><input id="inputControl" type="number" step="0.01" placeholder="Record from B"></div>
+<div><label for="inputPower">P / W</label><input id="inputPower" type="number" step="1" value="50"></div>
+<div><label for="inputTime">t / s</label><input id="inputTime" type="number" step="1" placeholder="Time in seconds"></div>
+<div><button id="calcBtn">Calculate L</button></div>
+</div>
+<div id="calcResult" class="result"><div class="formula">m = m<sub>exp</sub> − m<sub>control</sub></div><div class="formula">L = Pt / m</div>Use mass in kg when calculating the specific latent heat of fusion.</div>
+<div class="button-row" style="margin-top:12px"><button id="recordBtn" class="secondary">Record Reading</button><button id="clearTableBtn" class="secondary">Clear Table</button></div>
+<div class="message" id="message"></div>
+<div class="table-wrap"><table><thead><tr><th>Trial</th><th>Initial ice / kg</th><th>P / W</th><th>t / s</th><th>m<sub>exp</sub> / g</th><th>m<sub>control</sub> / g</th><th>Net mass / g</th><th>L / J kg<sup>−1</sup></th></tr></thead><tbody id="recordBody"><tr><td colspan="8">No reading recorded yet.</td></tr></tbody></table></div>
+</div>
+
+<div class="developer">Alan Kho</div>
+</div>
+
+<script>
+const startBtn=document.getElementById("startBtn"),stopBtn=document.getElementById("stopBtn"),resetBtn=document.getElementById("resetBtn"),calcBtn=document.getElementById("calcBtn"),recordBtn=document.getElementById("recordBtn"),clearTableBtn=document.getElementById("clearTableBtn");
+const iceMassSelect=document.getElementById("iceMass"),timeDisplay=document.getElementById("timeDisplay"),powerDisplay=document.getElementById("powerDisplay"),powerMeterDisplay=document.getElementById("powerMeterDisplay"),massExpDisplay=document.getElementById("massExpDisplay"),massControlDisplay=document.getElementById("massControlDisplay"),expStatus=document.getElementById("expStatus"),message=document.getElementById("message");
+const inputExp=document.getElementById("inputExp"),inputControl=document.getElementById("inputControl"),inputPower=document.getElementById("inputPower"),inputTime=document.getElementById("inputTime"),calcResult=document.getElementById("calcResult"),recordBody=document.getElementById("recordBody");
+const waterA=document.getElementById("waterA"),waterB=document.getElementById("waterB"),waterALine=document.getElementById("waterALine"),waterBLine=document.getElementById("waterBLine"),dropsA=document.getElementById("dropsA"),dropsB=document.getElementById("dropsB"),heatA1=document.getElementById("heatA1"),heatA2=document.getElementById("heatA2"),iceA=document.getElementById("iceA"),iceB=document.getElementById("iceB");
+const TRUE_L=334000,POWER=50,NATURAL_RATE=.010,MAX_TIME=300,SPEED=10;
+let running=false,elapsed=0,timer=null,mExp=0,mControl=0,trial=0;
+
+function formatTime(s){const m=Math.floor(s/60),sec=Math.floor(s%60);return String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")}
+function updateWaterLevel(rect,line,massG){const h=Math.min(95,8+massG*1.35),y=352-h;rect.setAttribute("y",y);rect.setAttribute("height",h);line.setAttribute("y1",y);line.setAttribute("y2",y)}
+function updateIceSize(){const initial=Number(iceMassSelect.value)*1000;const scaleA=.65+.35*Math.max(0,(initial-mExp)/initial);const scaleB=.65+.35*Math.max(0,(initial-mControl)/initial);iceA.setAttribute("transform",`translate(${300-300*scaleA},${140-140*scaleA}) scale(${scaleA})`);iceB.setAttribute("transform",`translate(${300-300*scaleB},${140-140*scaleB}) scale(${scaleB})`)}
+function updateDisplays(){timeDisplay.textContent=formatTime(elapsed);massExpDisplay.textContent=mExp.toFixed(2)+" g";massControlDisplay.textContent=mControl.toFixed(2)+" g";inputExp.value=mExp.toFixed(2);inputControl.value=mControl.toFixed(2);inputPower.value=POWER;inputTime.value=Math.round(elapsed);updateWaterLevel(waterA,waterALine,mExp);updateWaterLevel(waterB,waterBLine,mControl);updateIceSize()}
+function setDripping(active){dropsA.setAttribute("opacity",active?"1":"0");dropsB.setAttribute("opacity",active?"1":"0")}function calculateMasses(){const initial=Number(iceMassSelect.value)*1000;const heater=(POWER*elapsed/TRUE_L)*1000;const natural=NATURAL_RATE*elapsed;mControl=Math.min(initial,natural);mExp=Math.min(initial,heater+natural)}
+function startExperiment(){if(running)return;if(elapsed>=MAX_TIME){message.textContent="Maximum time reached. Please reset to run again.";message.className="message warn";return}running=true;startBtn.disabled=true;stopBtn.disabled=false;iceMassSelect.disabled=true;expStatus.textContent="Heater ON";expStatus.className="status-on";heatA1.setAttribute("fill","#ff2d2d");heatA2.setAttribute("fill","#ff2d2d");heatA1.setAttribute("filter","url(#glow)");heatA2.setAttribute("filter","url(#glow)");message.textContent="Experiment running...";message.className="message good";setDripping(true);timer=setInterval(()=>{elapsed+=SPEED;if(elapsed>=MAX_TIME){elapsed=MAX_TIME;calculateMasses();updateDisplays();stopExperiment(true);return}calculateMasses();updateDisplays()},1000)}
+function stopExperiment(auto=false){running=false;clearInterval(timer);timer=null;startBtn.disabled=elapsed>=MAX_TIME;stopBtn.disabled=true;expStatus.textContent="Heater OFF";expStatus.className="status-off";heatA1.removeAttribute("filter");heatA2.removeAttribute("filter");setDripping(false);message.textContent=auto?"Maximum time of 5 minutes reached. Record your readings.":"Experiment stopped. Record your readings.";message.className=auto?"message warn":"message good";updateDisplays()}
+function resetExperiment(){running=false;clearInterval(timer);timer=null;elapsed=0;mExp=0;mControl=0;startBtn.disabled=false;stopBtn.disabled=true;iceMassSelect.disabled=false;expStatus.textContent="Heater OFF";expStatus.className="status-off";heatA1.removeAttribute("filter");heatA2.removeAttribute("filter");setDripping(false);calcResult.innerHTML='<div class="formula">m = m<sub>exp</sub> − m<sub>control</sub></div><div class="formula">L = Pt / m</div>Use mass in kg when calculating the specific latent heat of fusion.';message.textContent="";message.className="message";updateDisplays()}
+function calculateL(){const exp=Number(inputExp.value),control=Number(inputControl.value),p=Number(inputPower.value),t=Number(inputTime.value);if(!exp||!p||!t||exp<=control){calcResult.innerHTML="Please make sure m<sub>exp</sub> is greater than m<sub>control</sub>, and P and t are valid.";return null}const netMassG=exp-control,netMassKg=netMassG/1000,energy=p*t,L=energy/netMassKg;calcResult.innerHTML=`<div><span class="formula">Net mass melted by heater:</span> m = ${exp.toFixed(2)} g − ${control.toFixed(2)} g = <strong>${netMassG.toFixed(2)} g</strong></div><div><span class="formula">Mass in kg:</span> ${netMassKg.toFixed(5)} kg</div><div><span class="formula">Energy supplied:</span> E = Pt = ${p.toFixed(0)} × ${t.toFixed(0)} = <strong>${energy.toFixed(0)} J</strong></div><div><span class="formula">Specific latent heat:</span> L = E / m = <strong>${L.toFixed(0)} J kg<sup>−1</sup></strong></div>`;return{exp,control,p,t,netMassG,L}}
+function recordReading(){const r=calculateL();if(!r){message.textContent="Cannot record. Please check the readings first.";message.className="message warn";return}trial++;if(trial===1)recordBody.innerHTML="";const row=document.createElement("tr");row.innerHTML=`<td>${trial}</td><td>${Number(iceMassSelect.value).toFixed(1)}</td><td>${r.p.toFixed(0)}</td><td>${r.t.toFixed(0)}</td><td>${r.exp.toFixed(2)}</td><td>${r.control.toFixed(2)}</td><td>${r.netMassG.toFixed(2)}</td><td>${r.L.toFixed(0)}</td>`;recordBody.appendChild(row);message.textContent="Reading recorded.";message.className="message good"}
+function clearTable(){trial=0;recordBody.innerHTML='<tr><td colspan="8">No reading recorded yet.</td></tr>';message.textContent="Table cleared.";message.className="message"}
+startBtn.addEventListener("click",startExperiment);stopBtn.addEventListener("click",()=>stopExperiment(false));resetBtn.addEventListener("click",resetExperiment);calcBtn.addEventListener("click",calculateL);recordBtn.addEventListener("click",recordReading);clearTableBtn.addEventListener("click",clearTable);iceMassSelect.addEventListener("change",resetExperiment);
+powerDisplay.textContent=POWER+" W";powerMeterDisplay.textContent=POWER+" W";inputPower.value=POWER;resetExperiment();
+</script>
+</body>
+</html>
